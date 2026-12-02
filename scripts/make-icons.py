@@ -48,8 +48,12 @@ def on_background(size, fill):
 
 
 pub = ROOT / 'public' / 'icons'
-transparent(192).save(pub / 'icon-192.png', optimize=True)
-transparent(512).save(pub / 'icon-512.png', optimize=True)
+# Кожен розмір окремо з джерела: Chrome на Windows збирає ярлик (.ico) з 16/32/48/256,
+# і без готових файлів сам зменшує 192/512, через що дрібні розміри розмиваються.
+for s in (16, 32, 48, 64, 96, 128, 192, 256, 512):
+    transparent(s).save(pub / f'icon-{s}.png', optimize=True)
+ico = [transparent(s) for s in (16, 32, 48, 64, 128, 256)]
+ico[-1].save(ROOT / 'public' / 'favicon.ico', sizes=[i.size for i in ico], append_images=ico[:-1])
 # safe zone maskable — коло 80% від розміру, тому іконку зменшено
 on_background(512, 0.70).save(pub / 'icon-maskable-512.png', optimize=True)
 on_background(180, 0.84).save(pub / 'apple-touch-icon.png', optimize=True)
