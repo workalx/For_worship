@@ -9,6 +9,7 @@ import { PhotoImport } from './PhotoImport';
 import { normalizeImportedText, songFromPastedText } from './importText';
 import { openInBrowser } from './webSearch';
 import { songSelectSearchUrl } from '../songselect/searchUrl';
+import { findSongSelectPayload } from '../songselect/shareImport';
 import type { Shared } from './shareTarget';
 import { loadSettings } from '../settings/settings';
 import { SettingsScreen } from '../settings/SettingsScreen';
@@ -60,9 +61,11 @@ type Props = {
   openSongNonce?: number;
   /** Запит на відкриття пісні виконано: батько має його скинути, щоб він не повторювався після перемонтування. */
   onOpenedSong?: () => void;
+  /** Буфер містить маркер пісні зі SongSelect (скрипт для планшета): імпортувати її замість редактора. */
+  onSongSelectPayload?: (payload: string) => void;
 };
 
-export function LibraryScreen({ onPlay, onSongShown, shared, openSongId, openSongNonce, onOpenedSong }: Props) {
+export function LibraryScreen({ onPlay, onSongShown, shared, openSongId, openSongNonce, onOpenedSong, onSongSelectPayload }: Props) {
   const [mode, setMode] = useState<Mode>(() =>
     shared?.kind === 'text'
       ? { kind: 'edit', song: songFromPastedText(shared.text, shared.title, shared.source) }
@@ -168,6 +171,12 @@ export function LibraryScreen({ onPlay, onSongShown, shared, openSongId, openSon
       text = (await navigator.clipboard.readText()) ?? '';
     } catch {
       /* доступ до буфера заборонено або не підтримується */
+    }
+    const payload = findSongSelectPayload(text);
+    if (payload && onSongSelectPayload) {
+      setBrowserHint(false);
+      onSongSelectPayload(payload);
+      return;
     }
     setBrowserHint(false);
     if (!text.trim()) {

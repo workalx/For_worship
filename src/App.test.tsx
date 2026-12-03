@@ -118,6 +118,28 @@ test('пісня з букмарклета (хеш адреси) імпорту�
   expect(await db.songs.filter((s) => s.ccliNumber === '7654321').count()).toBe(1);
 });
 
+// Маркер несе base64url (без «+», «/», «=»), а помічник дає звичайний base64.
+const toUrlSafe = (b64: string) => b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+test('пісня з буфера (маркер SongSelect) імпортується й відкривається', async () => {
+  const { db } = await import('./db/db');
+  const { SONGSELECT_SAMPLE_HTML } = await import('./songselect/fixtures');
+  const { SONGSELECT_SHARE_PREFIX } = await import('./songselect/shareImport');
+  await db.songs.clear();
+  const user = userEvent.setup();
+  render(<App />);
+  await screen.findByLabelText('Пошук пісні');
+  await navigator.clipboard.writeText(SONGSELECT_SHARE_PREFIX + toUrlSafe(hashPayload('7654321', SONGSELECT_SAMPLE_HTML)));
+  await user.click(screen.getByRole('button', { name: 'Вставити з буфера' }));
+  expect(await screen.findByRole('button', { name: 'До списку пісень' })).toBeInTheDocument();
+  expect(await db.songs.filter((s) => s.ccliNumber === '7654321').count()).toBe(1);
+});
+
+test('пошкоджений маркер показує помилку SongSelect', async () => {
+  render(<App songSelectHash={'z!!!'} />);
+  expect(await screen.findByText('SongSelect: не вдалося додати пісню')).toBeInTheDocument();
+});
+
 test('букмарклет не замінює наявну пісню без підтвердження', async () => {
   const { db, saveSong } = await import('./db/db');
   const { SONGSELECT_SAMPLE_HTML } = await import('./songselect/fixtures');

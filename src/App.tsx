@@ -45,16 +45,18 @@ export default function App({ shared, songSelectHash }: { shared?: Shared | null
   const hashHandled = useRef(false);
   const runHashImport = (msg: SongSelectImport) =>
     importSongSelect(msg).then(onSongSelectImported, onSongSelectError);
+  // …або з маркера в буфері обміну («Вставити з буфера»): та сама перевірка, що й для хешу.
+  const handleSongSelectPayload = async (payload: string) => {
+    const msg = await decodeSongSelectHash(payload);
+    if (!msg) return onSongSelectError();
+    const existing = await db.songs.filter((s) => s.ccliNumber === msg.ccliNumber).first();
+    if (existing) setHashImport(msg);
+    else await runHashImport(msg);
+  };
   useEffect(() => {
     if (!songSelectHash || hashHandled.current) return;
     hashHandled.current = true;
-    void (async () => {
-      const msg = await decodeSongSelectHash(songSelectHash);
-      if (!msg) return onSongSelectError();
-      const existing = await db.songs.filter((s) => s.ccliNumber === msg.ccliNumber).first();
-      if (existing) setHashImport(msg);
-      else await runHashImport(msg);
-    })();
+    void handleSongSelectPayload(songSelectHash);
   }, [songSelectHash]);
 
   useEffect(() => {
@@ -75,6 +77,7 @@ export default function App({ shared, songSelectHash }: { shared?: Shared | null
         onPlay={play}
         onSongShown={setCurrentSong}
         shared={pendingShared.current}
+        onSongSelectPayload={(p) => void handleSongSelectPayload(p)}
         openSongId={openSong?.id}
         openSongNonce={openSong?.nonce}
         onOpenedSong={() => setOpenSong(null)}

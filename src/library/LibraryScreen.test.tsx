@@ -77,6 +77,17 @@ test('«Вставити з буфера» відкриває редактор �
   expect(screen.getByDisplayValue('Свята любов')).toBeInTheDocument();
 });
 
+test('буфер із маркером SongSelect передає пісню на імпорт, а не в редактор', async () => {
+  const user = userEvent.setup();
+  const onSongSelectPayload = vi.fn();
+  render(<LibraryScreen onPlay={() => {}} onSongSelectPayload={onSongSelectPayload} />);
+  await screen.findByLabelText('Пошук пісні');
+  await navigator.clipboard.writeText('for-worship:songselect=zAA');
+  await user.click(screen.getByRole('button', { name: 'Вставити з буфера' }));
+  await waitFor(() => expect(onSongSelectPayload).toHaveBeenCalledWith('zAA'));
+  expect(screen.queryByLabelText('Текст пісні')).not.toBeInTheDocument();
+});
+
 test('порожній буфер відкриває редактор з підказкою', async () => {
   const user = userEvent.setup();
   render(<LibraryScreen onPlay={() => {}} />);

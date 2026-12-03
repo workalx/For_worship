@@ -7,6 +7,7 @@ import './Settings.css';
 import { Icon } from '../components/Icon';
 import { X } from 'lucide-react';
 import { bookmarkletHref, currentAppUrl } from '../songselect/bookmarklet';
+import { firefoxIntentUrl, userscriptUrl } from '../songselect/userscriptLink';
 
 function today(): string {
   const d = new Date();
@@ -60,6 +61,16 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
       setStatus('Код закладки скопійовано');
     } catch {
       setStatus('Не вдалося скопіювати — виділіть код у полі й скопіюйте вручну');
+    }
+  };
+
+  const scriptUrl = userscriptUrl(currentAppUrl());
+  const copyScriptUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(scriptUrl);
+      setStatus('Посилання на скрипт скопійовано');
+    } catch {
+      setStatus('Не вдалося скопіювати посилання на скрипт');
     }
   };
 
@@ -148,7 +159,34 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
         <section className="panel">
           <h3>SongSelect на планшеті</h3>
           <p className="hint">
-            На планшеті розширення браузера не працюють, тому замість кнопки використовуйте закладку. Один раз:
+            <b>Android:</b> скрипт додає на SongSelect кнопку «Додати в For Worship». Один раз:
+          </p>
+          <ol className="hint">
+            <li>Встановіть Firefox і доповнення Tampermonkey або Violentmonkey.</li>
+            <li>
+              Натисніть «Відкрити у Firefox» (або скопіюйте посилання й відкрийте його у Firefox) і підтвердьте
+              встановлення скрипта.
+            </li>
+            <li>Увійдіть у SongSelect у Firefox.</li>
+            <li>
+              На вкладці <b>Chord Sheet</b> натисніть «Додати в For Worship» → «Поділитися» → <b>For Worship</b>.
+            </li>
+          </ol>
+          <p className="hint">
+            Якщо меню «Поділитися» не з’явилося, пісню скопійовано: відкрийте програму й натисніть «Вставити з
+            буфера».
+          </p>
+          <div className="row">
+            <a className="btn" href={firefoxIntentUrl(scriptUrl)}>
+              Відкрити у Firefox
+            </a>
+            <button type="button" className="btn" onClick={() => void copyScriptUrl()}>
+              Скопіювати посилання на скрипт
+            </button>
+          </div>
+          <h4>iPad: закладка</h4>
+          <p className="hint">
+            На iPad розширення й скрипти недоступні, тому використовуйте закладку. Один раз:
             скопіюйте код нижче, додайте в браузері будь-яку сторінку в закладки, змініть назву закладки на
             <b> For Worship</b>, а адресу замініть скопійованим кодом.
           </p>
