@@ -41,8 +41,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}', 'tesseract/**/*.{js,gz}'],
+        // Userscript для SongSelect: не кешувати стару версію й не підміняти його на index.html при відкритті.
+        globIgnores: ['**/*.user.js'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/\.user\.js$/],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.hostname === 'generativelanguage.googleapis.com',
