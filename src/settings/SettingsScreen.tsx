@@ -172,6 +172,10 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
               На вкладці <b>Chord Sheet</b> натисніть «Додати в For Worship» → «Поділитися» → <b>For Worship</b>.
             </li>
           </ol>
+          <p className="hint">
+            Якщо меню «Поділитися» не з’явилося, пісню скопійовано: відкрийте програму й натисніть «Вставити з
+            буфера».
+          </p>
           <div className="row">
             <a className="btn" href={firefoxIntentUrl(scriptUrl)}>
               Відкрити у Firefox

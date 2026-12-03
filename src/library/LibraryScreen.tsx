@@ -174,6 +174,7 @@ export function LibraryScreen({ onPlay, onSongShown, shared, openSongId, openSon
     }
     const payload = findSongSelectPayload(text);
     if (payload && onSongSelectPayload) {
+      setBrowserHint(false);
       onSongSelectPayload(payload);
       return;
     }

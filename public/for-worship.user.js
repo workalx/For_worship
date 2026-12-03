@@ -1,7 +1,8 @@
 // ==UserScript==
 // @name         For Worship — SongSelect
 // @namespace    for-worship
-// @version      1.0.0
+// Версію треба підвищувати при кожній зміні скрипта: без @updateURL Tampermonkey/Violentmonkey не оновлять його самі.
+// @version      1.0.1
 // @description  Кнопка «Додати в For Worship» на сторінці акордів SongSelect: ділиться піснею у вибраній тональності з програмою For Worship.
 // @match        https://songselect.ccli.com/*
 // @grant        none
@@ -171,6 +172,7 @@
   function onClick() {
     if (state === 'busy') return;
     var path = location.pathname;
+    var pageUrl = location.href;
     var song = chordSheetSong(path);
     if (!song) return;
     var key = currentKey();
@@ -190,11 +192,16 @@
       .then(function (d) {
         if (!d || d.isSuccess !== true || typeof d.payload !== 'string' || !d.payload) throw new Error('empty');
         var title = titleOf(d.payload);
-        return pack(JSON.stringify({ html: d.payload, pageUrl: location.href, ccliNumber: song }))
+        return pack(JSON.stringify({ html: d.payload, pageUrl: pageUrl, ccliNumber: song }))
           .then(function (p) { return { path: path, key: key, title: title, text: SHARE_PREFIX + p }; });
       })
       .then(function (item) {
-        if (gen === generation) share(item);
+        if (gen !== generation) return;
+        if (location.pathname !== path) {
+          reset(); // сторінка змінилась до того, як відповідь прийшла
+          return;
+        }
+        share(item);
       }, function () {
         if (gen === generation) fail(MSG_FETCH);
       });

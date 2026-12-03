@@ -182,3 +182,27 @@ test('після переходу на іншу пісню «Надіслати�
   expect(text).not.toBe(share.mock.calls[0][0].text);
   expect((await decodeSongSelectHash(text.slice(SONGSELECT_SHARE_PREFIX.length)))?.ccliNumber).toBe('999');
 });
+
+test('помилка поділитися (не NotAllowed/Abort) → копіює в буфер', async () => {
+  const share: ShareMock = vi.fn(async () => {
+    throw domError('DataError');
+  });
+  const { writeText } = load({ share });
+  button()!.click();
+  await vi.waitFor(() => expect(button()!.textContent).toBe('Скопійовано ✓'));
+  expect(share).toHaveBeenCalledOnce();
+  expect(writeText).toHaveBeenCalledOnce();
+  expect(writeText.mock.calls[0][0].startsWith(SONGSELECT_SHARE_PREFIX)).toBe(true);
+});
+
+test('перехід на іншу пісню до відповіді запиту (без тика синхронізації) → нічого не надсилається', async () => {
+  const { fetchMock, share, alertMock } = load();
+  button()!.click();
+  history.pushState(null, '', '/songs/999/b/viewchordsheet');
+  // fetch і стиснення — мікрозадачі й макрозадачі; таймери синхронізації (фейкові) не рухаємо
+  for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r));
+  expect(fetchMock).toHaveBeenCalledOnce();
+  expect(share).not.toHaveBeenCalled();
+  expect(alertMock).not.toHaveBeenCalled();
+  expect(button()!.textContent).toBe(ADD);
+});
