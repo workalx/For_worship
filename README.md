@@ -29,6 +29,10 @@
   Швидше: виділіть текст у браузері → **Поділитися → For Worship** (у встановленій програмі на Android).
 - **Шукати на SongSelect** відкриває пошук на SongSelect. Зі сторінки акордів пісню додає в програму
   кнопка **Додати в For Worship** з розширення Chrome: як його встановити — [extension/README.md](extension/README.md).
+  На планшеті Android кнопку додає скрипт для Firefox (Tampermonkey або Violentmonkey): встановіть його
+  за кнопкою **Відкрити у Firefox** у **Налаштування → SongSelect на планшеті**, увійдіть у SongSelect,
+  на вкладці **Chord Sheet** натисніть **Додати в For Worship** → **Поділитися → For Worship**.
+  На iPad працює закладка (код там само, у Налаштуваннях).
 
 Фото без ключа Gemini не розпізнаються.
 
